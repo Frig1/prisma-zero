@@ -6,6 +6,7 @@ export type Config = {
   resolvePrettierConfig: boolean;
   camelCase: boolean;
   excludeTables?: string[];
+  publicationName?: string | undefined;
   skipBuilder?: boolean;
   skipDeclare?: boolean;
   enableLegacyMutators?: boolean;
@@ -38,6 +39,7 @@ export type ZeroRelationship = {
 );
 
 export type ZeroModel = {
+  schemaName?: string;
   tableName: string;
   originalTableName: string | null;
   modelName: string;

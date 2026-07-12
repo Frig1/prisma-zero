@@ -6,6 +6,7 @@ import {mkdir, writeFile} from 'fs/promises';
 import {join} from 'path';
 import {version} from '../package.json';
 import {generateCode} from './generators/code-generator';
+import {generatePublicationSql} from './generators/publication-generator';
 import {transformSchema} from './mappers/schema-mapper';
 import type {Config} from './types';
 
@@ -24,6 +25,7 @@ export async function onGenerate(options: GeneratorOptions) {
     resolvePrettierConfig: generator.config.resolvePrettierConfig !== 'false', // Default true
     camelCase: generator.config.camelCase === 'true', // Default false
     excludeTables: loadExcludeTables(generator),
+    publicationName: loadPublicationName(generator),
     skipBuilder: generator.config.skipBuilder === 'true', // Default false
     skipDeclare: generator.config.skipDeclare === 'true', // Default false
     enableLegacyMutators: generator.config.enableLegacyMutators === 'true', // Default false
@@ -59,6 +61,12 @@ export async function onGenerate(options: GeneratorOptions) {
 
   await mkdir(outputDir, {recursive: true});
   await writeFile(join(outputDir, outputFile), output);
+  if (config.publicationName) {
+    await writeFile(
+      join(outputDir, 'publication.sql'),
+      generatePublicationSql(transformedSchema, config.publicationName),
+    );
+  }
 }
 
 // Use the exported function in the generator handler
@@ -87,5 +95,16 @@ function loadExcludeTables(generator: GeneratorConfig) {
     throw new Error('excludeTables must be an array');
   }
 
+  return value;
+}
+
+function loadPublicationName(generator: GeneratorConfig) {
+  const value = generator.config.publicationName;
+  if (value === undefined) return undefined;
+  if (typeof value !== 'string' || !value || value.startsWith('_')) {
+    throw new Error(
+      'publicationName must be a non-empty string that does not start with "_"',
+    );
+  }
   return value;
 }

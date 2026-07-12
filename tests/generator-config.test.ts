@@ -1,5 +1,6 @@
 import type {DMMF, GeneratorOptions} from '@prisma/generator-helper';
 import {beforeEach, describe, expect, it, vi} from 'vitest';
+import {writeFile} from 'fs/promises';
 import {createEnum, createField, createMockDMMF, createModel} from './utils';
 
 vi.mock('fs/promises', () => ({
@@ -145,6 +146,33 @@ describe('Generator configuration', () => {
     expect(transformSpy).toHaveBeenCalledWith(
       expect.anything(),
       expect.objectContaining({excludeTables: ['User']}),
+    );
+  });
+
+  it('writes publication.sql when publicationName is configured', async () => {
+    const {onGenerate} = await import('../src/generator');
+    const options = createTestOptions(
+      createMockDMMF([
+        createModel('User', [createField('id', 'String', {isId: true})]),
+      ]),
+    );
+    options.generator.config.publicationName = 'zero_data';
+
+    await onGenerate(options);
+
+    expect(writeFile).toHaveBeenCalledWith(
+      'generated/publication.sql',
+      expect.stringContaining('ALTER PUBLICATION "zero_data" SET'),
+    );
+  });
+
+  it('rejects reserved publication names', async () => {
+    const {onGenerate} = await import('../src/generator');
+    const options = createTestOptions(createMockDMMF([]));
+    options.generator.config.publicationName = '_zero_data';
+
+    await expect(onGenerate(options)).rejects.toThrow(
+      'publicationName must be a non-empty string that does not start with "_"',
     );
   });
 

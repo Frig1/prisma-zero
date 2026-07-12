@@ -119,6 +119,8 @@ generator zero {
   // Optional list of Prisma Model names you want to exclude from the generated schema
   // This does *not* change tables that replicate to zero-cache - only the types on the client
   excludeTables = ["Posts", "Comments", ...]
+  // Optional: generate publication.sql next to schema.ts
+  publicationName = "zero_data"
   // When true, skip generating the query builder (`zql` and `builder` exports)
   skipBuilder = true
   // When true, skip generating the module augmentation for default types in Zero
@@ -155,6 +157,10 @@ Primary-key and relation fields cannot be excluded. These directives only
 change the generated Zero client schema; they do not prevent PostgreSQL from
 replicating the columns. Configure the upstream publication separately when
 sensitive values must not reach zero-cache.
+
+When `publicationName` is set, `prisma generate` also writes an idempotent
+`publication.sql` using the same tables and fields as the generated Zero
+schema. Copy and run the whole file after schema changes.
 
 ## Attribution
 

@@ -182,6 +182,7 @@ function createImplicitManyToManyModel(
   }
 
   return {
+    schemaName: modelA.schema ?? 'public',
     tableName,
     originalTableName,
     modelName: originalTableName,
@@ -430,6 +431,7 @@ function mapModel(
   const shouldRemap = tableName !== databaseTableName;
 
   return {
+    schemaName: model.schema ?? 'public',
     tableName,
     originalTableName: shouldRemap ? databaseTableName : null,
     modelName: model.name,
